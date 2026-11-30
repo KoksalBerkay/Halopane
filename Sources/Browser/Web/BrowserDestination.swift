@@ -326,6 +326,10 @@ extension BrowserDestination {
             if let override {
                 return override ? .desktop : .mobile
             }
+            // Instagram's mobile player can open Reels at a collapsed width on the glasses.
+            if host == "instagram.com" {
+                return .desktop
+            }
             if desktopProfileHosts.contains(host) {
                 return .desktop
             }

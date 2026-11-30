@@ -19,12 +19,13 @@ enum LogicTests {
         checkWebURLs()
         checkPhoneSignIn()
         checkSafariUserAgent()
+        checkInstagramLayout()
         checkReportSites()
         if failures > 0 {
             print("\(failures) logic check(s) failed")
             exit(1)
         }
-        print("Logic checks passed: address resolution, search URLs, web URLs and phone sign-in pages, Safari user agent, report sites")
+        print("Logic checks passed: addresses, search, sign-in, Safari user agent, website layouts, and report sites")
     }
 
     // Reports name only well-known services, never other sites.
@@ -35,10 +36,27 @@ enum LogicTests {
         check(label("https://www.youtube.com/watch?v=abc") == "youtube.com", "YouTube is named")
         check(label("https://play.hbomax.com/") == "play.hbomax.com", "HBO Max is named")
         check(label("https://www.netflix.com/") == "netflix.com", "Netflix is named")
+        check(label("https://www.instagram.com/reels/") == "other website", "Instagram visits stay anonymous")
         check(label("https://mybank.example/") == "other website", "other sites are not named")
         check(label("https://youtube.com.example/") == "other website", "a lookalike domain is not named")
         check(label("file:///private/var/doc.pdf") == "local page", "local files are not named")
         check(label(nil) == "Home", "no address reads as Home")
+    }
+
+    static func checkInstagramLayout() {
+        let reel = URL(string: "https://www.instagram.com/reel/fixture/")!
+        let home = URL(string: "https://instagram.com/")!
+        let lookalike = URL(string: "https://www.instagram.com.example/")!
+        for url in [home, reel] {
+            let layout = BrowserDestination.websiteLayout(url, overrides: [:], preferDesktop: false)
+            check(layout.contentMode == .desktop, "Instagram requests desktop WebKit content mode at \(url.path)")
+        }
+        check(
+            BrowserDestination.websiteLayout(reel, overrides: ["instagram.com": false], preferDesktop: true) == .mobile,
+            "Instagram honors a saved mobile choice")
+        check(
+            BrowserDestination.websiteLayout(lookalike, overrides: [:], preferDesktop: false) == .recommended,
+            "a lookalike domain keeps the recommended layout")
     }
 
     // X and streaming sites get the Safari user agent; other sites keep WebKit's own.
