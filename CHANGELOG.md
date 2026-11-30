@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 (2026-11-30)
+
+- Fixed Halopane getting stuck on **Waiting for head tracking** when external display updates stall. Verified on iPhone 17.
+- Instagram now opens as the desktop site by default so videos open at the correct width. Saved site preferences still apply.
+
 ## 0.2.1 (2026-11-23)
 
 - TV+ (tvplus.com.tr) opens as the desktop site and sees Mac Safari, so it no longer asks for a supported browser or sends playback to its mobile app. Its player controls now hide after a few seconds, as they do with a mouse.
