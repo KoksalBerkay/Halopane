@@ -9,6 +9,9 @@ import UIKit
 /// Hosts everything drawn in the glasses and runs the per-frame display loop.
 final class GlassesViewController: UIViewController {
     private var link: CADisplayLink?
+    private var displayLinkWatchdog: Timer?
+    private var lastDisplayCallback: CFTimeInterval = 0
+    private var usesPhoneDisplayLink = false
     private let pattern = PatternView()
     private let webSurface = GlassesSurface()
     private var metalView: MTKView?
@@ -129,25 +132,49 @@ final class GlassesViewController: UIViewController {
         startDisplayLink()
     }
 
-    private func startDisplayLink() {
-        link?.invalidate()
-        link = nil
-        guard let scene = view.window?.windowScene else {
+    private func startDisplayLink(preferExternal: Bool = true) {
+        invalidateDisplayLink()
+        guard let scene = viewIfLoaded?.window?.windowScene else {
             return
         }
-        let displayLink: CADisplayLink?
-        if #available(iOS 27.0, *) {
-            displayLink = scene.displayLink(target: self, selector: #selector(frame(_:)))
-        } else {
-            displayLink = scene.screen.displayLink(withTarget: self, selector: #selector(frame(_:)))
+        var externalLink: CADisplayLink?
+        if preferExternal && !usesPhoneDisplayLink {
+            if #available(iOS 27.0, *) {
+                externalLink = scene.displayLink(target: self, selector: #selector(frame(_:)))
+            } else {
+                externalLink = scene.screen.displayLink(withTarget: self, selector: #selector(frame(_:)))
+            }
         }
-        guard let link = displayLink else {
-            return
-        }
-        let maximum = Float(max(1, scene.screen.maximumFramesPerSecond))
+        let link = externalLink ?? CADisplayLink(target: self, selector: #selector(frame(_:)))
+        let screenMaximum = Float(max(1, scene.screen.maximumFramesPerSecond))
+        let maximum = externalLink == nil ? min(60, screenMaximum) : screenMaximum
         link.preferredFrameRateRange = CAFrameRateRange(minimum: min(60, maximum), maximum: maximum, preferred: maximum)
-        link.add(to: .main, forMode: .common)
         self.link = link
+        lastDisplayCallback = CACurrentMediaTime()
+        link.add(to: .main, forMode: .common)
+
+        guard externalLink != nil else {
+            if !usesPhoneDisplayLink {
+                usesPhoneDisplayLink = true
+                BrowserScreen.shared.recordDriftEvent(
+                    "External display callbacks unavailable; using iPhone display clock")
+            }
+            return
+        }
+        // An attached external scene can stop delivering callbacks while the phone display clock still runs.
+        let watchdog = Timer(
+            timeInterval: 0.5, target: self, selector: #selector(checkDisplayLink(_:)), userInfo: nil, repeats: true)
+        displayLinkWatchdog = watchdog
+        RunLoop.main.add(watchdog, forMode: .common)
+    }
+
+    @objc private func checkDisplayLink(_ timer: Timer) {
+        guard timer === displayLinkWatchdog, UIApplication.shared.applicationState == .active,
+            CACurrentMediaTime() - lastDisplayCallback >= 1
+        else {
+            return
+        }
+        startDisplayLink(preferExternal: false)
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -157,11 +184,21 @@ final class GlassesViewController: UIViewController {
 
     func stop() {
         webSurface.stop()
+        invalidateDisplayLink()
+    }
+
+    private func invalidateDisplayLink() {
+        displayLinkWatchdog?.invalidate()
+        displayLinkWatchdog = nil
         link?.invalidate()
         link = nil
     }
 
     @objc private func frame(_ link: CADisplayLink) {
+        guard self.link === link else {
+            return
+        }
+        lastDisplayCallback = CACurrentMediaTime()
         let display = GlassesDisplay.shared
         display.tick(link)
         if BrowserScreen.shared.active {
