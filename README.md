@@ -94,7 +94,7 @@ Halopane is early software made by one person. This is what to expect today.
 | Local 180° and 360° video | 🟡 Available; needs more device testing |
 | Xbox Cloud Gaming, GeForce NOW | ✅ Works with a controller |
 | Amazon Luna | ⚪ Untested |
-| Custom ad-block lists | 🟡 Works on the Mac test rig; iPhone check pending |
+| Custom ad-block lists | ✅ Works |
 | YouTube 360° | ❌ Not supported yet |
 
 See [known issues](docs/known-issues.md) for details and workarounds.
