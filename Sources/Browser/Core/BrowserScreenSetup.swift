@@ -208,7 +208,8 @@ extension BrowserScreen {
             return []
         }
         return [
-            WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: false, in: selectPickerWorld)
+            WKUserScript(
+                source: source, injectionTime: .atDocumentStart, forMainFrameOnly: false, in: selectPickerWorld)
         ]
     }
 

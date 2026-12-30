@@ -63,7 +63,7 @@ final class GlassesDisplay: ObservableObject {
         aimToken = token
         aimCountdown = 3
         for second in 1...3 {
-            DispatchQueue.main.asyncAfter(deadline: .now() + Double(second)) { [weak self] in
+            Delay.countdown(second: second).run { [weak self] in
                 guard let self, self.aimToken == token else {
                     return
                 }

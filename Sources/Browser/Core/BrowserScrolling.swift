@@ -324,7 +324,7 @@ extension BrowserScreen {
     }
 
     func observeShortsOutcome(_ id: UUID) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.3) { [weak self] in
+        Delay.shortsOutcome.run { [weak self] in
             guard let self, self.scroll.shortsTraceID == id else {
                 return
             }

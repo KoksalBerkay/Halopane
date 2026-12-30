@@ -427,7 +427,7 @@ final class BrowserMedia: NSObject, ObservableObject, WKScriptMessageHandler {
         guard presentationGate.accepts(at: fallbackAt) else {
             return
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) { [weak self] in
+        Delay.cinemaRequest.run { [weak self] in
             guard let self, self.generation == token,
                 self.presentationGate.accepts(at: CACurrentMediaTime(), revision: revision),
                 !self.cinema, self.pendingCinema == nil, self.lastFrameCinemaSignal < fallbackAt - 0.18

@@ -186,7 +186,7 @@ struct WebTouchpad: UIViewRepresentable {
                 self?.artwork.prepareRecenter()
             }
             holdCue = cue
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.33, execute: cue)
+            Delay.recenterCue.run(cue)
         }
         @objc private func longPress(_ gesture: UILongPressGestureRecognizer) {
             if gesture.state == .began, let recenter {

@@ -238,7 +238,7 @@ final class PadArtwork: UIView {
             }
         }
         scrollFade = fade
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.30, execute: fade)
+        Delay.scrollThumbVisible.run(fade)
     }
 
     private func layoutThumb() {

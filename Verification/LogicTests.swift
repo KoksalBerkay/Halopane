@@ -69,14 +69,16 @@ enum LogicTests {
         check(agent("https://play.hbomax.com/", true)?.contains("Macintosh") == true, "HBO desktop gets Mac Safari")
         check(agent("https://x.com/home", false)?.contains("iPhone") == true, "X still gets iPhone Safari")
         check(
-            BrowserDestination.websiteLayout(URL(string: "https://www.netflix.com/"), overrides: [:], preferDesktop: false)
+            BrowserDestination.websiteLayout(
+                URL(string: "https://www.netflix.com/"), overrides: [:], preferDesktop: false)
                 == .desktop, "Netflix opens as the desktop site")
         let layout = { (address: String) in
             BrowserDestination.websiteLayout(URL(string: address), overrides: [:], preferDesktop: false)
         }
-        for address in ["https://www.disneyplus.com/", "https://www.hulu.com/", "https://www.primevideo.com/",
-            "https://www.peacocktv.com/"]
-        {
+        for address in [
+            "https://www.disneyplus.com/", "https://www.hulu.com/", "https://www.primevideo.com/",
+            "https://www.peacocktv.com/"
+        ] {
             check(layout(address) == .desktop, "\(address) opens as the desktop site")
         }
         check(layout("https://tvplus.com.tr/") == .desktop, "TV+ opens as the desktop site")

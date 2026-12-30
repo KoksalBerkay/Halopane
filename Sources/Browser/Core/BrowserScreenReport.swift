@@ -78,7 +78,7 @@ extension BrowserScreen {
                 requestAnimationFrame(step);
             })()
             """, completionHandler: nil)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 10.2) { [weak self] in
+        Delay.measuringRun.run { [weak self] in
             guard let self, self.running, self.diagnostics.runEpoch == token else {
                 return
             }

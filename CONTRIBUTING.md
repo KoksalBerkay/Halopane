@@ -59,13 +59,13 @@ The goal is code that someone new to the project can read, trust and change. In 
 - **No hidden costs.** Ask in an issue before adding a dependency, a new private iOS interface or a new network request.
 - **Reviewable commits.** Keep formatting, renames and behaviour changes in separate commits, so each one is easy to check.
 
-Formatting is handled by tools, so nobody has to argue about it. Swift uses `.swift-format` and Objective-C uses `.clang-format`. Run these before you open a pull request:
+Formatting is handled by tools, so nobody has to argue about it. Swift uses `.swift-format` and Objective-C uses `.clang-format`. Run this before you open a pull request. It checks the formatting and runs the tests, and GitHub runs the same script on your pull request:
 
 ```sh
-xcrun swift-format lint --configuration .swift-format -r Sources Tests Verification AdapterTracking
-xcrun clang-format --dry-run Sources/PrivateWebPortal/*.[mh]
-for file in Resources/*.js; do node --check "$file"; done
+Verification/check.sh
 ```
+
+Fixed delays live in `Sources/App/Delay.swift`, each with a name and a reason. The script rejects `asyncAfter` anywhere else.
 
 ## AI assistance
 

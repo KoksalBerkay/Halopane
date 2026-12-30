@@ -375,7 +375,7 @@ final class BrowserScreen: NSObject, ObservableObject, WKNavigationDelegate, WKU
         browserNotice = message
         let id = UUID()
         noticeID = id
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+        Delay.noticeVisible.run { [weak self] in
             guard let self, self.noticeID == id else {
                 return
             }

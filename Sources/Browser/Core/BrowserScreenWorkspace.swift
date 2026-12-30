@@ -143,7 +143,7 @@ extension BrowserScreen {
         let id = UUID()
         workspace.undoID = id
         selectedSession.showNotice("Screen closed. Undo from More or the phone.")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
+        Delay.undoClosedScreen.run { [weak self] in
             guard let self, self.workspace.undoID == id else {
                 return
             }

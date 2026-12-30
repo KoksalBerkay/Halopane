@@ -148,7 +148,7 @@ extension BrowserScreen {
                 var retry = tap
                 retry.retries += 1
                 let next = retry
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.04) { [self] in
+                Delay.tapRetry.run { [self] in
                     self.sendQueuedTap(next)
                 }
                 return
@@ -201,7 +201,7 @@ extension BrowserScreen {
             }
             let began = editorState.tapStarted
             // Include trusted field taps delivered from a child frame.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) { [weak self] in
+            Delay.focusedFieldReport.run { [weak self] in
                 guard let self, valid(), Self.tapQueue.isIdle, self.editorState.tapStarted == began else {
                     return
                 }

@@ -60,7 +60,7 @@ final class NativeInput: NSObject, ObservableObject, WKScriptMessageHandler {
                 self?.keyboardVisible = true
                 self?.keyboardFrame = String(
                     describing: (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue)
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+                Delay.keyboardSettled.run { [weak self] in
                     guard let self, self.keyboardVisible else {
                         return
                     }
@@ -228,7 +228,7 @@ final class NativeInput: NSObject, ObservableObject, WKScriptMessageHandler {
         eventSummary = "Starting controlled input check"
         let run = UUID()
         token = run
-        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
+        Delay.inputCheckTimeout.run { [weak self] in
             guard let self, self.token == run, self.running else {
                 return
             }
@@ -249,7 +249,7 @@ final class NativeInput: NSObject, ObservableObject, WKScriptMessageHandler {
         // DOM control uses the same activation handler, to expose permissive autoplay policy.
         web.evaluateJavaScript(
             "window.scrollTo(0,0);document.getElementById('activation').click()", completionHandler: nil)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+        Delay.testPageReady.run { [weak self] in
             self?.tapWidget("count", run: run) { [weak self] in
                 self?.tapWidget("activation", run: run) { [weak self] in
                     self?.panThenFocus(run: run)
@@ -293,7 +293,7 @@ final class NativeInput: NSObject, ObservableObject, WKScriptMessageHandler {
             guard self?.token == run else {
                 return
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            Delay.testTapHandled.run { [weak self] in
                 guard self?.token == run else {
                     return
                 }
