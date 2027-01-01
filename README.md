@@ -8,6 +8,8 @@
 
 <p align="center"><b>A multi-screen spatial workspace for VITURE XR glasses, running entirely on your iPhone.</b></p>
 
+<p align="center"><a href="https://github.com/KoksalBerkay/Halopane/releases"><img src="https://img.shields.io/github/downloads/KoksalBerkay/Halopane/total?label=downloads&amp;logo=github&amp;color=0891b2" alt="Total downloads"></a></p>
+
 Open up to four screens and pin them in the space around you. They stay where you put them while you turn your head (3DoF head tracking), so you can keep a video on your left, a document in front of you and a chat on your right, and just look from one to the other.
 
 Each screen is a full browser, and your iPhone is the remote for all of it. Slide your thumb to move the pointer, tap to click, or point the phone at a screen like a laser pointer. Use the phone to type, scrub video and switch screens. The same workspace plays your spatial photos and videos in real 3D and runs cloud games on a giant screen. No computer, no cameras, no extra hardware.
